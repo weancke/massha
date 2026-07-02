@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo">Корочки.есть</a>
+            <div class="nav-right"></div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="form-wrapper">
+            <h2>Регистрация</h2>
+            <div class="card">
+                <form id="regForm">
+                    <div class="form-group">
+                        <label>Логин (лат/цифры, &ge;6 символов)</label>
+                        <input type="text" id="regLogin" required minlength="6" pattern="[A-Za-z0-9]+" title="Только латиница и цифры, не менее 6 символов">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль (&ge;8 символов)</label>
+                        <input type="password" id="regPass" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label>ФИО (кириллица)</label>
+                        <input type="text" id="regFio" required pattern="[А-Яа-я\s]+">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="text" id="regPhone" placeholder="8(XXX)XXX-XX-XX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                    <div class="error" id="regError">Ошибка заполнения</div>
+                    <button type="submit" class="btn-primary">Зарегистрироваться</button>
+                </form>
+                <p style="margin-top:15px; text-align:center; font-size:14px;">
+                    <a href="login.html">Уже есть аккаунт?</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Маска телефона
+        document.getElementById('regPhone').addEventListener('input', function() {
+            let v = this.value.replace(/\D/g, '');
+            let formatted = '';
+            
+            if (v.length > 0) formatted = '8';
+            if (v.length > 1) formatted += '(' + v.substring(1, 4);
+            if (v.length >= 4) formatted += ')' + v.substring(4, 7);
+            if (v.length >= 7) formatted += '-' + v.substring(7, 9);
+            if (v.length >= 9) formatted += '-' + v.substring(9, 11);
+            
+            this.value = formatted;
+        });
+        
+        document.getElementById('regForm').onsubmit = function(e) {
+            e.preventDefault();
+            let login = document.getElementById('regLogin').value.trim();
+            let pass = document.getElementById('regPass').value.trim();
+            let fio = document.getElementById('regFio').value.trim();
+            let phone = document.getElementById('regPhone').value.trim();
+            let email = document.getElementById('regEmail').value.trim();
+            let err = document.getElementById('regError');
+
+            if (login.length < 6) {
+                err.textContent = 'Логин должен содержать минимум 6 символов!';
+                err.style.display = 'block';
+                return;
+            }
+
+            if (db.users.find(u => u.login === login)) {
+                err.textContent = 'Логин уже занят!';
+                err.style.display = 'block';
+                return;
+            }
+
+            db.users.push({ login, password: pass, fio, phone, email });
+            saveDB();
+            alert('Регистрация успешна! Войдите в систему.');
+            location.href = 'login.html';
+        };
+        updateNav();
+    </script>
+</body>
+</html>

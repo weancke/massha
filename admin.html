@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo">Корочки.есть</a>
+            <div class="nav-right"></div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <h2>Панель администратора</h2>
+        <div id="adminAppsList"></div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function renderAdminApps() {
+            let container = document.getElementById('adminAppsList');
+            if (db.apps.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:#636e72;">Заявок пока нет.</div>';
+                return;
+            }
+
+            container.innerHTML = db.apps.map(a => {
+                let author = db.users.find(u => u.login === a.user);
+                return `
+                    <div class="app-item">
+                        <div>
+                            <h3>${a.course}</h3>
+                            <p style="margin-bottom: 5px;">Студент: ${author ? author.fio : a.user} | ${a.date}</p>
+                            <span class="status status-${a.status === 'Новая' ? 'new' : (a.status === 'Идет обучение' ? 'learning' : 'done')}">${a.status}</span>
+                            ${a.review ? `<p style="margin-top:8px; font-size:14px; color:#555;"><i>Отзыв: "${a.review}"</i></p>` : ''}
+                        </div>
+                        <div class="admin-controls">
+                            <select onchange="updateStatus(${a.id}, this.value)">
+                                <option value="Новая" ${a.status === 'Новая' ? 'selected' : ''}>Новая</option>
+                                <option value="Идет обучение" ${a.status === 'Идет обучение' ? 'selected' : ''}>Идет обучение</option>
+                                <option value="Обучение завершено" ${a.status === 'Обучение завершено' ? 'selected' : ''}>Обучение завершено</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.updateStatus = function(id, newStatus) {
+            let idx = db.apps.findIndex(a => a.id === id);
+            db.apps[idx].status = newStatus;
+            saveDB();
+            renderAdminApps();
+        };
+
+        if (!user || user.login !== 'Admin') { 
+            location.href = 'login.html'; 
+        } else {
+            const navRight = document.querySelector('.nav-right');
+            navRight.innerHTML = `
+                <span>${user.fio}</span> 
+                <a href="admin.html">Заявки</a> 
+                <a href="#" class="logout-btn" onclick="logout()">Выход</a>
+            `;
+            renderAdminApps();
+        }
+    </script>
+</body>
+</html>

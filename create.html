@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Новая заявка</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo">Корочки.есть</a>
+            <div class="nav-right"></div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="form-wrapper">
+            <h2>Создание заявки</h2>
+            <div class="card">
+                <form id="createForm">
+                    <div class="form-group">
+                        <label>Название курса</label>
+                        <input type="text" id="cName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата начала</label>
+                        <input type="date" id="cDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Способ оплаты</label>
+                        <select id="cPay">
+                            <option>Наличные</option>
+                            <option>Онлайн оплата</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn-primary">Отправить</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('createForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            if (!user) { 
+                location.href = 'login.html'; 
+                return; 
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Отправка...';
+
+            db.apps.push({
+                id: Date.now(),
+                user: user.login,
+                course: document.getElementById('cName').value.trim(),
+                date: document.getElementById('cDate').value,
+                pay: document.getElementById('cPay').value,
+                status: 'Новая',
+                review: ''
+            });
+            
+            saveDB();
+            
+            window.location.href = 'applications.html';
+        };
+        
+        updateNav();
+    </script>
+</body>
+</html>

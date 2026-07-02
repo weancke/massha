@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заявки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <a href="index.html" class="logo">Корочки.есть</a>
+            <div class="nav-right"></div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <h2>Мои заявки</h2>
+        <div id="listApps"></div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        function renderApps() {
+            let container = document.getElementById('listApps');
+            let myApps = db.apps.filter(a => a.user === user.login);
+            
+            if (myApps.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align:center; color:#636e72;">У вас пока нет заявок.</div>';
+                return;
+            }
+
+            container.innerHTML = myApps.map(a => `
+                <div class="app-item">
+                    <div>
+                        <h3>${a.course}</h3>
+                        <p><strong>Дата:</strong> ${a.date} | <strong>Оплата:</strong> ${a.pay}</p>
+                        <span class="status status-${a.status === 'Новая' ? 'new' : (a.status === 'Идет обучение' ? 'learning' : 'done')}">${a.status}</span>
+                        ${a.review ? `<p style="margin-top:10px; font-style:italic; color:#555;">Ваш отзыв: "${a.review}"</p>` : ''}
+                    </div>
+                    <div>
+                        ${(a.status === 'Идет обучение' || a.status === 'Обучение завершено') && !a.review ? 
+                            `<button class="btn-primary" style="width:auto; padding: 8px 20px; font-size: 14px;" onclick="addReview(${a.id})">Оставить отзыв</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.addReview = function(id) {
+            let text = prompt("Введите ваш отзыв о качестве обучения:");
+            if (text && text.trim() !== "") {
+                let idx = db.apps.findIndex(a => a.id === id);
+                db.apps[idx].review = text.trim();
+                saveDB();
+                renderApps();
+            }
+        };
+
+        if (!user) { location.href = 'login.html'; }
+        renderApps();
+        updateNav();
+    </script>
+</body>
+</html>
